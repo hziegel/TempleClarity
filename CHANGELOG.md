@@ -4,6 +4,9 @@ All notable changes to Temple Clarity. Format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added (Try another transition)
+- **"Try another" now slides between suggestions.** The old suggestion slides about 48px left and fades out (0.2s), then the new one slides in from the right and fades up (0.26s). Not used on the first suggestion, and skipped for people who prefer reduced motion.
+
 ### Changed (Try another)
 - **"Try another" no longer shows the "contemplating . . ." pause.** The next suggestion swaps in as soon as it is fetched. The pause still appears after choosing an emotion and time.
 

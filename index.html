@@ -832,9 +832,26 @@ async function renderIdea(reset, instant) {
     if (run !== ideaRun || location.hash !== startHash) return;   // the person chose again or left the page
     if (!a) return;
     seenIdeas.push(a.id); ideaLast = a.id;
-    fillActivity(a);
+    if (instant) await flipIdea(() => fillActivity(a)); else fillActivity(a);
     try { history.replaceState(null, "", "#activity-" + a.id); } catch (e) {}
   } finally { if (run === ideaRun) { ideaBusy = false; setThinking(false); } }
+}
+// A quick, subtle slide: the old suggestion slides out to the left and fades, the new one slides in from the right.
+async function flipIdea(swap) {
+  const el = document.getElementById("idea");
+  if (!el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+  const wrap = el.parentNode, prevOverflow = wrap.style.overflowX;
+  wrap.style.overflowX = "clip";
+  try {
+    await el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-48px)", opacity: 0 }],
+      { duration: 200, easing: "ease-in", fill: "forwards" }).finished;
+    swap();
+    el.scrollTop = 0;
+    await el.animate([{ transform: "translateX(48px)", opacity: 0 }, { transform: "translateX(0)", opacity: 1 }],
+      { duration: 260, easing: "ease-out" }).finished;
+  } catch (e) { swap(); }
+  el.getAnimations().forEach(x => x.cancel());
+  wrap.style.overflowX = prevOverflow;
 }
 const copyLabel = document.getElementById("copy-label");
 let copyTimer = null;
